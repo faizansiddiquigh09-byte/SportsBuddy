@@ -1,0 +1,498 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sports Buddy – Vibrant Design</title>
+  <!-- Font Awesome for icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+</head>
+
+<body style="font-family: 'Roboto', sans-serif; background: #f5f7fa; color: #333; line-height: 1.6; margin: 0; padding: 0; position: relative; overflow-x: hidden;">
+  <!-- Background Wave Effect -->
+  <div style="position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: linear-gradient(135deg, #1e90ff 0%, #f5f7fa 100%); opacity: 0.1; z-index: -1; animation: wave 10s infinite linear;"></div>
+
+  <!-- Header -->
+  <header style="background: #1e90ff; color: white; padding: 1rem 2rem; display: flex; justify-content: space-between; align-items: center; position: sticky; top: 0; z-index: 1000;">
+    <div style="font-size: 1.5rem; font-weight: 500; display: flex; align-items: center; gap: 10px;">
+      <i class="fas fa-medal"></i>
+      Sports Buddy
+    </div>
+    <nav>
+      <a href="#" onclick="scrollToEvents()" style="color: white; text-decoration: none; margin-left: 1.5rem; font-size: 1rem;">Home</a>
+      <a href="#" onclick="scrollToEvents()" style="color: white; text-decoration: none; margin-left: 1.5rem; font-size: 1rem;">Events</a>
+      <a href="#" onclick="showAboutModal()" style="color: white; text-decoration: none; margin-left: 1.5rem; font-size: 1rem;">About</a>
+      <a href="#" onclick="showFeedbackForm()" style="color: white; text-decoration: none; margin-left: 1.5rem; font-size: 1rem;">Feedback</a>
+    </nav>
+  </header>
+
+  <!-- About Modal -->
+  <div id="aboutModal" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); z-index: 2000; display: flex; align-items: center; justify-content: center;">
+    <div style="background: white; padding: 2rem; border-radius: 8px; max-width: 500px; width: 90%; position: relative;">
+      <button onclick="closeAboutModal()" style="position: absolute; top: 10px; right: 10px; background: none; border: none; font-size: 1.2rem; cursor: pointer;">✖</button>
+      <h2 style="font-size: 1.5rem; color: #1e90ff; margin-bottom: 1rem;">About Sports Buddy</h2>
+      <p style="font-size: 1rem; color: #333;">Sports Buddy is a platform to connect sports enthusiasts. Find and join events in your city, meet new players, and enjoy your favorite sports. Whether you're a beginner or a pro, there's an event for everyone!</p>
+    </div>
+  </div>
+
+  <!-- Feedback Form -->
+  <div id="feedbackForm" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); z-index: 2000; display: flex; align-items: center; justify-content: center;">
+    <div style="background: white; padding: 2rem; border-radius: 8px; max-width: 500px; width: 90%; position: relative;">
+      <button onclick="closeFeedbackForm()" style="position: absolute; top: 10px; right: 10px; background: none; border: none; font-size: 1.2rem; cursor: pointer;">✖</button>
+      <h2 style="font-size: 1.5rem; color: #1e90ff; margin-bottom: 1rem;">Your Feedback</h2>
+      <textarea id="feedbackText" placeholder="Share your thoughts..." style="width: 100%; height: 100px; padding: 10px; border: 1px solid #e0e0e0; border-radius: 8px; font-size: 1rem; margin-bottom: 1rem;"></textarea>
+      <button onclick="submitFeedback()" style="padding: 10px 20px; border: none; border-radius: 8px; background: #ff6f61; color: white; cursor: pointer; font-weight: 500;">Submit</button>
+    </div>
+  </div>
+
+  <!-- Main Layout with Sidebar -->
+  <div style="display: flex; min-height: calc(100vh - 60px);">
+    <!-- Sidebar -->
+    <div id="sidebar" style="width: 250px; background: linear-gradient(135deg, #1e90ff 0%, #4da8da 100%); padding: 2rem; position: fixed; top: 60px; bottom: 0; overflow-y: auto; transform: translateX(-100%); animation: slideIn 0.5s forwards;">
+      <h2 style="font-size: 1.2rem; font-weight: 500; margin-bottom: 1.5rem; color: white;">Filter Events</h2>
+      <div style="position: relative; margin-bottom: 1.5rem;">
+        <i class="fas fa-search" style="position: absolute; left: 12px; top: 50%; transform: translateY(-50%); color: #fff;"></i>
+        <input type="text" id="searchInput" placeholder="Search events..." style="width: 100%; padding: 10px 10px 10px 35px; border: none; border-radius: 8px; font-size: 0.9rem; background: rgba(255,255,255,0.2); color: white; transition: transform 0.2s ease;" onmouseover="this.style.transform='scale(1.02)';" onmouseout="this.style.transform='scale(1)';" onfocus="this.style.background='rgba(255,255,255,0.3)';" onblur="this.style.background='rgba(255,255,255,0.2)';" placeholder="color: #fff;">
+      </div>
+      <div style="display: flex; flex-direction: column; gap: 1rem;">
+        <select id="cityFilter" style="padding: 10px; border: none; border-radius: 8px; font-size: 0.9rem; background: rgba(255,255,255,0.2); color: white; transition: transform 0.2s ease;" onmouseover="this.style.transform='scale(1.02)';" onmouseout="this.style.transform='scale(1)';" onfocus="this.style.background='rgba(255,255,255,0.3)';" onblur="this.style.background='rgba(255,255,255,0.2)';">
+          <option value="" style="color: #333;">All Cities</option>
+          <option value="Delhi" style="color: #333;">Delhi</option>
+          <option value="Mumbai" style="color: #333;">Mumbai</option>
+          <option value="Chennai" style="color: #333;">Chennai</option>
+          <option value="Pune" style="color: #333;">Pune</option>
+          <option value="Goa" style="color: #333;">Goa</option>
+          <option value="Bangalore" style="color: #333;">Bangalore</option>
+        </select>
+        <select id="sportFilter" style="padding: 10px; border: none; border-radius: 8px; font-size: 0.9rem; background: rgba(255,255,255,0.2); color: white; transition: transform 0.2s ease;" onmouseover="this.style.transform='scale(1.02)';" onmouseout="this.style.transform='scale(1)';" onfocus="this.style.background='rgba(255,255,255,0.3)';" onblur="this.style.background='rgba(255,255,255,0.2)';">
+          <option value="" style="color: #333;">All Sports</option>
+          <option value="Cricket" style="color: #333;">Cricket</option>
+          <option value="Football" style="color: #333;">Football</option>
+          <option value="Badminton" style="color: #333;">Badminton</option>
+          <option value="Volleyball" style="color: #333;">Volleyball</option>
+          <option value="Tennis" style="color: #333;">Tennis</option>
+          <option value="Basketball" style="color: #333;">Basketball</option>
+          <option value="Swimming" style="color: #333;">Swimming</option>
+          <option value="Table Tennis" style="color: #333;">Table Tennis</option>
+          <option value="Soccer" style="color: #333;">Soccer</option>
+        </select>
+        <select id="skillFilter" style="padding: 10px; border: none; border-radius: 8px; font-size: 0.9rem; background: rgba(255,255,255,0.2); color: white; transition: transform 0.2s ease;" onmouseover="this.style.transform='scale(1.02)';" onmouseout="this.style.transform='scale(1)';" onfocus="this.style.background='rgba(255,255,255,0.3)';" onblur="this.style.background='rgba(255,255,255,0.2)';">
+          <option value="" style="color: #333;">All Skill Levels</option>
+          <option value="Beginner" style="color: #333;">Beginner</option>
+          <option value="Intermediate" style="color: #333;">Intermediate</option>
+          <option value="Advanced" style="color: #333;">Advanced</option>
+        </select>
+        <select id="dateFilter" style="padding: 10px; border: none; border-radius: 8px; font-size: 0.9rem; background: rgba(255,255,255,0.2); color: white; transition: transform 0.2s ease;" onmouseover="this.style.transform='scale(1.02)';" onmouseout="this.style.transform='scale(1)';" onfocus="this.style.background='rgba(255,255,255,0.3)';" onblur="this.style.background='rgba(255,255,255,0.2)';">
+          <option value="" style="color: #333;">All Dates</option>
+          <option value="this-week" style="color: #333;">This Week</option>
+          <option value="next-week" style="color: #333;">Next Week</option>
+          <option value="this-month" style="color: #333;">This Month</option>
+        </select>
+        <input type="date" id="startDate" style="padding: 10px; border: none; border-radius: 8px; font-size: 0.9rem; background: rgba(255,255,255,0.2); color: white; transition: transform 0.2s ease;" onmouseover="this.style.transform='scale(1.02)';" onmouseout="this.style.transform='scale(1)';" onfocus="this.style.background='rgba(255,255,255,0.3)';" onblur="this.style.background='rgba(255,255,255,0.2)';" placeholder="color: #fff;">
+        <input type="date" id="endDate" style="padding: 10px; border: none; border-radius: 8px; font-size: 0.9rem; background: rgba(255,255,255,0.2); color: white; transition: transform 0.2s ease;" onmouseover="this.style.transform='scale(1.02)';" onmouseout="this.style.transform='scale(1)';" onfocus="this.style.background='rgba(255,255,255,0.3)';" onblur="this.style.background='rgba(255,255,255,0.2)';" placeholder="color: #fff;">
+        <select id="sortFilter" style="padding: 10px; border: none; border-radius: 8px; font-size: 0.9rem; background: rgba(255,255,255,0.2); color: white; transition: transform 0.2s ease;" onmouseover="this.style.transform='scale(1.02)';" onmouseout="this.style.transform='scale(1)';" onfocus="this.style.background='rgba(255,255,255,0.3)';" onblur="this.style.background='rgba(255,255,255,0.2)';">
+          <option value="date-asc" style="color: #333;">Date (Earliest)</option>
+          <option value="date-desc" style="color: #333;">Date (Latest)</option>
+          <option value="spots-asc" style="color: #333;">Spots (Low to High)</option>
+          <option value="spots-desc" style="color: #333;">Spots (High to Low)</option>
+        </select>
+      </div>
+    </div>
+
+    <!-- Main Content -->
+    <div style="margin-left: 250px; flex: 1; padding: 2rem;">
+      <!-- Stats Bar -->
+      <div style="display: flex; justify-content: space-between; background: white; padding: 1.5rem; border-radius: 8px; box-shadow: 0 4px 12px rgba(0,0,0,0.15); margin-bottom: 2rem;">
+        <div style="text-align: center;">
+          <div id="totalEvents" style="font-size: 1.5rem; font-weight: 500; color: #1e90ff;">0</div>
+          <div style="font-size: 0.9rem; color: #666;">Total Events</div>
+        </div>
+        <div style="text-align: center;">
+          <div id="yourConfirms" style="font-size: 1.5rem; font-weight: 500; color: #1e90ff;">0</div>
+          <div style="font-size: 0.9rem; color: #666;">Your Confirmed</div>
+        </div>
+        <div style="text-align: center;">
+          <div id="savedEvents" style="font-size: 1.5rem; font-weight: 500; color: #1e90ff;">0</div>
+          <div style="font-size: 0.9rem; color: #666;">Saved Events</div>
+        </div>
+      </div>
+
+      <!-- Event Section -->
+      <div style="background: white; padding: 1.5rem; border-radius: 8px; box-shadow: 0 4px 12px rgba(0,0,0,0.15);">
+        <h2 style="font-size: 1.5rem; font-weight: 500; margin-bottom: 1.5rem; color: #1e90ff;">Upcoming Events</h2>
+        <div id="loading" style="display: flex; justify-content: center; padding: 2rem; opacity: 0;">
+          <div style="border: 4px solid rgba(0,0,0,0.1); border-top: 4px solid #1e90ff; border-radius: 50%; width: 40px; height: 40px; animation: spin 1s linear infinite;"></div>
+        </div>
+        <div id="eventsList" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 1.5rem;"></div>
+        <div style="display: flex; justify-content: center; gap: 10px; margin-top: 1.5rem;">
+          <button id="prevPage" disabled style="padding: 8px 16px; border: none; border-radius: 8px; background: #ccc; color: white; cursor: not-allowed;">Previous</button>
+          <button id="nextPage" style="padding: 8px 16px; border: none; border-radius: 8px; background: #1e90ff; color: white; cursor: pointer;">Next</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" style="position: fixed; bottom: 20px; right: -300px; background: white; color: #333; padding: 12px 20px; border-radius: 8px; box-shadow: 0 2px 8px rgba(0,0,0,0.1); opacity: 0; transition: all 0.5s ease; z-index: 9999; display: flex; align-items: center; gap: 10px; border: 1px solid #06d6a0;">
+    <i class="fas fa-check-circle" style="font-size: 1.2rem; color: #06d6a0;"></i>
+    <span id="toastMessage"></span>
+  </div>
+
+  <!-- Inline JavaScript -->
+  <script>
+    // Keyframes for animations
+    const styleSheet = document.createElement('style');
+    styleSheet.innerHTML = `
+      @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+      @keyframes pulse { 0% { transform: scale(1); } 50% { transform: scale(1.05); } 100% { transform: scale(1); } }
+      @keyframes flash { 0% { background: #ff6f61; } 50% { background: #ff8780; } 100% { background: #ff6f61; } }
+      @keyframes slideIn { 0% { transform: translateX(-100%); } 100% { transform: translateX(0); } }
+      @keyframes fadeIn { 0% { opacity: 0; transform: translateY(20px); } 100% { opacity: 1; transform: translateY(0); } }
+      @keyframes wave { 0% { background-position: 0% 50%; } 50% { background-position: 100% 50%; } 100% { background-position: 0% 50%; } }
+      @keyframes iconHover { 0% { transform: scale(1) rotate(0deg); } 100% { transform: scale(1.2) rotate(15deg); } }
+    `;
+    document.head.appendChild(styleSheet);
+
+    // Mock data
+    const mockEvents = [
+      { id: 1, sportName: "Cricket Match", icon: "fa-cricket-bat-ball", city: "Delhi", area: "Connaught Place", date: "2025-05-20", time: "10:00 AM", skill: "Intermediate", description: "Friendly weekend match.", spots: 5 },
+      { id: 2, sportName: "Football 5v5", icon: "fa-futbol", city: "Mumbai", area: "Bandra West", date: "2025-05-21", time: "4:30 PM", skill: "Advanced", description: "Competitive match.", spots: 2 },
+      { id: 3, sportName: "Badminton", icon: "fa-shuttlecock", city: "Chennai", area: "T Nagar", date: "2025-05-22", time: "6:15 PM", skill: "Beginner", description: "Doubles partners needed.", spots: 3 },
+      { id: 4, sportName: "Volleyball", icon: "fa-volleyball", city: "Pune", area: "Kothrud", date: "2025-05-24", time: "5:30 PM", skill: "Beginner", description: "Casual beach volleyball.", spots: 8 },
+      { id: 5, sportName: "Tennis Singles", icon: "fa-tennis-ball", city: "Goa", area: "Panaji", date: "2025-05-26", time: "6:00 PM", skill: "Advanced", description: "Clay court match.", spots: 1 },
+      { id: 6, sportName: "Basketball 3v3", icon: "fa-basketball", city: "Delhi", area: "Saket", date: "2025-05-28", time: "7:00 PM", skill: "Intermediate", description: "Street tournament.", spots: 6 },
+      { id: 7, sportName: "Swimming Practice", icon: "fa-person-swimming", city: "Mumbai", area: "Andheri", date: "2025-05-23", time: "7:30 AM", skill: "Beginner", description: "Morning session.", spots: 4 },
+      { id: 8, sportName: "Table Tennis", icon: "fa-table-tennis-paddle-ball", city: "Chennai", area: "Adyar", date: "2025-05-25", time: "6:00 PM", skill: "Intermediate", description: "Regular partners.", spots: 3 },
+      { id: 9, sportName: "Soccer Practice", icon: "fa-futbol", city: "Bangalore", area: "Koramangala", date: "2025-06-15", time: "9:00 AM", skill: "Beginner", description: "Open practice session for beginners.", spots: 10 },
+      { id: 10, sportName: "Tennis Doubles", icon: "fa-tennis-ball", city: "Pune", area: "Aundh", date: "2025-06-16", time: "5:00 PM", skill: "Intermediate", description: "Friendly doubles match.", spots: 3 },
+      { id: 11, sportName: "Cricket Tournament", icon: "fa-cricket-bat-ball", city: "Mumbai", area: "Marine Drive", date: "2025-06-20", time: "8:00 AM", skill: "Advanced", description: "Local league tournament.", spots: 7 },
+      { id: 12, sportName: "Badminton Singles", icon: "fa-shuttlecock", city: "Delhi", area: "Rohini", date: "2025-06-22", time: "6:30 PM", skill: "Advanced", description: "Competitive singles match.", spots: 2 },
+      { id: 13, sportName: "Volleyball Practice", icon: "fa-volleyball", city: "Goa", area: "Calangute", date: "2025-06-25", time: "4:00 PM", skill: "Beginner", description: "Beginner-friendly practice session.", spots: 12 }
+    ];
+
+    // Utility functions
+    function debounce(fn, delay) {
+      let timeoutId;
+      return (...args) => {
+        clearTimeout(timeoutId);
+        timeoutId = setTimeout(() => fn(...args), delay);
+      };
+    }
+
+    function sanitizeHTML(str) {
+      const div = document.createElement('div');
+      div.textContent = str;
+      return div.innerHTML;
+    }
+
+    function parseISO(dateStr) {
+      return new Date(dateStr);
+    }
+
+    function isFuture(date) {
+      return date > new Date();
+    }
+
+    function isThisWeek(date) {
+      const today = new Date();
+      const nextWeek = new Date(today);
+      nextWeek.setDate(today.getDate() + 7);
+      return date >= today && date <= nextWeek;
+    }
+
+    function isNextWeek(date) {
+      const today = new Date();
+      const nextWeek = new Date(today);
+      nextWeek.setDate(today.getDate() + 7);
+      const weekAfterNext = new Date(nextWeek);
+      weekAfterNext.setDate(nextWeek.getDate() + 7);
+      return date > nextWeek && date <= weekAfterNext;
+    }
+
+    function isThisMonth(date) {
+      const today = new Date();
+      const endOfMonth = new Date(today.getFullYear(), today.getMonth() + 1, 0);
+      return date <= endOfMonth;
+    }
+
+    function isWithinInterval(date, { start, end }) {
+      return date >= start && date <= end;
+    }
+
+    function filterByDate(eventDate, dateFilter) {
+      const date = parseISO(eventDate);
+      if (!isFuture(date)) return false;
+
+      const startDate = document.getElementById('startDate').value;
+      const endDate = document.getElementById('endDate').value;
+
+      if (startDate && endDate) {
+        const start = parseISO(startDate);
+        const end = parseISO(endDate);
+        return isWithinInterval(date, { start, end });
+      }
+
+      if (dateFilter === 'this-week') return isThisWeek(date);
+      if (dateFilter === 'next-week') return isNextWeek(date);
+      if (dateFilter === 'this-month') return isThisMonth(date);
+      return true;
+    }
+
+    function formatDate(dateStr) {
+      const date = parseISO(dateStr);
+      const options = { weekday: 'short', month: 'short', day: 'numeric' };
+      return date.toLocaleDateString('en-US', options);
+    }
+
+    function showToast(message, type = 'success') {
+      const toast = document.getElementById('toast');
+      const toastMessage = document.getElementById('toastMessage');
+      toastMessage.innerHTML = message;
+      toast.style.right = '20px';
+      toast.style.opacity = '1';
+      setTimeout(() => {
+        toast.style.right = '-300px';
+        toast.style.opacity = '0';
+      }, 5000); // Increased to 5 seconds
+    }
+
+    function scrollToEvents() {
+      resetFilters();
+      document.getElementById('eventsList').scrollIntoView({ behavior: 'smooth' });
+    }
+
+    function showAboutModal() {
+      document.getElementById('aboutModal').style.display = 'flex';
+    }
+
+    function closeAboutModal() {
+      document.getElementById('aboutModal').style.display = 'none';
+    }
+
+    function showFeedbackForm() {
+      document.getElementById('feedbackForm').style.display = 'flex';
+    }
+
+    function closeFeedbackForm() {
+      document.getElementById('feedbackForm').style.display = 'none';
+      document.getElementById('feedbackText').value = '';
+    }
+
+    function submitFeedback() {
+      const feedback = document.getElementById('feedbackText').value;
+      if (feedback && feedback.trim()) {
+        showToast('Thank you for your feedback!');
+        closeFeedbackForm();
+      } else {
+        showToast('Please enter your feedback before submitting.');
+      }
+    }
+
+    function createEventCard(event) {
+      const isConfirmed = localStorage.getItem(`confirm_${event.id}`) === 'yes';
+      const isSaved = localStorage.getItem(`save_${event.id}`) === 'yes';
+      const skillColor = event.skill.toLowerCase() === 'beginner' ? 'background-color: rgba(6, 214, 160, 0.1); color: #06d6a0;' :
+                        event.skill.toLowerCase() === 'intermediate' ? 'background-color: rgba(255, 193, 7, 0.1); color: #d68c06;' :
+                        'background-color: rgba(239, 71, 111, 0.1); color: #ef476f;';
+      return `
+        <div class="event-card" style="background: linear-gradient(145deg, #ffffff 0%, #f5f7fa 100%); border-radius: 8px; padding: 1.5rem; box-shadow: 0 4px 12px rgba(0,0,0,0.15); position: relative; overflow: hidden; opacity: 0; transition: transform 0.2s ease;">
+          <div onmouseover="this.style.animation='iconHover 0.3s forwards';" onmouseout="this.style.transform='scale(1) rotate(0deg)';" style="font-size: 1.5rem; margin-bottom: 1rem; color: #1e90ff; width: 40px; height: 40px; display: flex; align-items: center; justify-content: center; border-radius: 50%; background: rgba(30, 144, 255, 0.1);">
+            <i class="fas ${event.icon}"></i>
+          </div>
+          <h3 style="margin: 0 0 1rem; color: #333; font-weight: 500; font-size: 1.2rem;">${sanitizeHTML(event.sportName)}</h3>
+          <div style="display: flex; flex-direction: column; gap: 0.5rem; margin-bottom: 1rem;">
+            <div style="display: flex; align-items: center; gap: 8px; font-size: 0.9rem; color: #666;">
+              <i class="fas fa-map-marker-alt" style="color: #1e90ff; width: 16px;"></i>
+              <span>${sanitizeHTML(event.city)} – ${sanitizeHTML(event.area)}</span>
+            </div>
+            <div style="display: flex; align-items: center; gap: 8px; font-size: 0.9rem; color: #666;">
+              <i class="far fa-calendar" style="color: #1e90ff; width: 16px;"></i>
+              <span>${formatDate(event.date)}</span>
+            </div>
+            <div style="display: flex; align-items: center; gap: 8px; font-size: 0.9rem; color: #666;">
+              <i class="far fa-clock" style="color: #1e90ff; width: 16px;"></i>
+              <span>${sanitizeHTML(event.time)}</span>
+            </div>
+            <div style="display: flex; align-items: center; gap: 8px; font-size: 0.9rem; color: #666;">
+              <i class="fas fa-users" style="color: #1e90ff; width: 16px;"></i>
+              <span>${event.spots} spot${event.spots > 1 ? 's' : ''} available</span>
+            </div>
+          </div>
+          <div>
+            <span style="display: inline-block; padding: 4px 10px; border-radius: 15px; font-size: 0.8rem; font-weight: 500; margin-top: 0.5rem; ${skillColor}">${sanitizeHTML(event.skill)}</span>
+          </div>
+          <p style="margin-top: 1rem; font-size: 0.9rem;">${sanitizeHTML(event.description)}</p>
+          <div style="display: flex; gap: 0.8rem; margin-top: 1rem;">
+            <button id="confirm-btn-${event.id}" ${isConfirmed ? 'disabled' : ''} onclick="confirmEvent(${event.id}, '${sanitizeHTML(event.sportName)}')" onmousedown="this.style.transform='scale(0.95)';" onmouseup="this.style.transform='scale(1)';" style="flex: 1; padding: 10px; border: none; border-radius: 8px; background: ${isConfirmed ? '#ccc' : '#ff6f61'}; color: white; cursor: ${isConfirmed ? 'not-allowed' : 'pointer'}; font-weight: 500; font-size: 0.9rem; display: flex; align-items: center; justify-content: center; gap: 6px; transition: transform 0.1s ease, box-shadow 0.3s ease; animation: ${isConfirmed ? '' : 'pulse 1.5s infinite'}; box-shadow: ${isConfirmed ? 'none' : '0 0 10px rgba(255, 111, 97, 0.3)'};" onmouseover="this.style.boxShadow='0 0 15px rgba(255, 111, 97, 0.5)';" onmouseout="this.style.boxShadow='0 0 10px rgba(255, 111, 97, 0.3)';" onanimationend="this.style.animation='flash 0.5s';">
+              ${isConfirmed ? '<i class="fas fa-check"></i> Confirmed' : '<i class="fas fa-user-plus"></i> Confirm'}
+            </button>
+            <button id="save-btn-${event.id}" onclick="saveEvent(${event.id}, '${sanitizeHTML(event.sportName)}')" onmousedown="this.style.transform='scale(0.95)';" onmouseup="this.style.transform='scale(1)';" style="flex: 1; padding: 10px; border: 1px solid #1e90ff; border-radius: 8px; background: ${isSaved ? '#f4f4f4' : 'white'}; color: ${isSaved ? '#333' : '#1e90ff'}; cursor: pointer; font-weight: 500; font-size: 0.9rem; display: flex; align-items: center; justify-content: center; gap: 6px; transition: transform 0.1s ease, box-shadow 0.3s ease;" onmouseover="this.style.boxShadow='0 0 10px rgba(30, 144, 255, 0.2)';" onmouseout="this.style.boxShadow='none';">
+              <i class="fas fa-bookmark"></i> ${isSaved ? 'Saved' : 'Save'}
+            </button>
+          </div>
+        </div>
+      `;
+    }
+
+    let currentPage = 1;
+    const eventsPerPage = 6;
+
+    function renderEvents() {
+      const container = document.getElementById('eventsList');
+      const loadingElement = document.getElementById('loading');
+      const prevPageBtn = document.getElementById('prevPage');
+      const nextPageBtn = document.getElementById('nextPage');
+
+      loadingElement.style.opacity = '1';
+      container.innerHTML = '';
+
+      const cityFilter = document.getElementById('cityFilter').value;
+      const sportFilter = document.getElementById('sportFilter').value;
+      const skillFilter = document.getElementById('skillFilter').value;
+      const dateFilter = document.getElementById('dateFilter').value;
+      const searchQuery = document.getElementById('searchInput').value.toLowerCase();
+      const sortFilter = document.getElementById('sortFilter').value;
+
+      let filteredEvents = mockEvents.filter(event => {
+        const matchesSearch = event.sportName.toLowerCase().includes(searchQuery) ||
+                             event.description.toLowerCase().includes(searchQuery) ||
+                             event.city.toLowerCase().includes(searchQuery);
+        const matchesCity = cityFilter ? event.city === cityFilter : true;
+        const matchesSport = sportFilter ? event.sportName.includes(sportFilter) : true;
+        const matchesSkill = skillFilter ? event.skill === skillFilter : true;
+        const matchesDate = filterByDate(event.date, dateFilter);
+        return matchesSearch && matchesCity && matchesSport && matchesSkill && matchesDate;
+      });
+
+      filteredEvents.sort((a, b) => {
+        if (sortFilter === 'date-asc') return new Date(a.date) - new Date(b.date);
+        if (sortFilter === 'date-desc') return new Date(b.date) - new Date(a.date);
+        if (sortFilter === 'spots-asc') return a.spots - b.spots;
+        if (sortFilter === 'spots-desc') return b.spots - a.spots;
+        return 0;
+      });
+
+      const totalPages = Math.ceil(filteredEvents.length / eventsPerPage);
+      currentPage = Math.max(1, Math.min(currentPage, totalPages));
+      const startIndex = (currentPage - 1) * eventsPerPage;
+      const paginatedEvents = filteredEvents.slice(startIndex, startIndex + eventsPerPage);
+
+      prevPageBtn.disabled = currentPage === 1;
+      prevPageBtn.style.background = currentPage === 1 ? '#ccc' : '#1e90ff';
+      prevPageBtn.style.cursor = currentPage === 1 ? 'not-allowed' : 'pointer';
+      nextPageBtn.disabled = currentPage === totalPages;
+      nextPageBtn.style.background = currentPage === totalPages ? '#ccc' : '#1e90ff';
+      nextPageBtn.style.cursor = currentPage === totalPages ? 'not-allowed' : 'pointer';
+
+      if (paginatedEvents.length === 0) {
+        container.innerHTML = `
+          <div style="grid-column: 1 / -1; text-align: center; padding: 2rem; background: white; border-radius: 8px; font-size: 1rem; color: #666; box-shadow: 0 4px 12px rgba(0,0,0,0.15);">
+            <i class="fas fa-search" style="font-size: 2rem; color: #ccc; margin-bottom: 1rem;"></i>
+            <p>No events found matching your criteria</p>
+            <button onclick="resetFilters()" style="margin-top: 1rem; padding: 10px; border: none; border-radius: 8px; background: #1e90ff; color: white; cursor: pointer; font-weight: 500;">Reset Filters</button>
+          </div>
+        `;
+      } else {
+        paginatedEvents.forEach(event => {
+          container.innerHTML += createEventCard(event);
+        });
+      }
+
+      loadingElement.style.opacity = '0';
+      updateStats();
+      setupIntersectionObserver();
+    }
+
+    function resetFilters() {
+      document.getElementById('cityFilter').value = '';
+      document.getElementById('sportFilter').value = '';
+      document.getElementById('skillFilter').value = '';
+      document.getElementById('dateFilter').value = '';
+      document.getElementById('startDate').value = '';
+      document.getElementById('endDate').value = '';
+      document.getElementById('searchInput').value = '';
+      document.getElementById('sortFilter').value = 'date-asc';
+      currentPage = 1;
+      renderEvents();
+    }
+
+    function confirmEvent(id, name) {
+      localStorage.setItem(`confirm_${id}`, 'yes');
+      showToast(`You've confirmed for ${name}! <a href="#" onclick="undoConfirm(${id}); return false;" style="color: #ef476f; text-decoration: underline; font-weight: 500;">Undo</a>`);
+      renderEvents();
+    }
+
+    function undoConfirm(id) {
+      localStorage.removeItem(`confirm_${id}`);
+      showToast('Confirmation cancelled');
+      renderEvents();
+    }
+
+    function saveEvent(id, name) {
+      const key = `save_${id}`;
+      const currentStatus = localStorage.getItem(key) === 'yes';
+      if (currentStatus) {
+        localStorage.removeItem(key);
+        showToast(`${name} removed from saved events`);
+      } else {
+        localStorage.setItem(key, 'yes');
+        showToast(`${name} added to your saved events`);
+      }
+      renderEvents();
+    }
+
+    function updateStats() {
+      document.getElementById('totalEvents').textContent = mockEvents.length;
+      let confirmCount = 0;
+      let savedCount = 0;
+      for (let i = 0; i < mockEvents.length; i++) {
+        const id = mockEvents[i].id;
+        if (localStorage.getItem(`confirm_${id}`) === 'yes') confirmCount++;
+        if (localStorage.getItem(`save_${id}`) === 'yes') savedCount++;
+      }
+      document.getElementById('yourConfirms').textContent = confirmCount;
+      document.getElementById('savedEvents').textContent = savedCount;
+    }
+
+    function setupIntersectionObserver() {
+      const cards = document.querySelectorAll('.event-card');
+      const observer = new IntersectionObserver((entries, observer) => {
+        entries.forEach(entry => {
+          if (entry.isIntersecting) {
+            entry.target.style.opacity = '1';
+            entry.target.style.animation = 'fadeIn 0.5s forwards';
+            observer.unobserve(entry.target);
+          }
+        });
+      }, { threshold: 0.1 });
+
+      cards.forEach(card => {
+        observer.observe(card);
+      });
+    }
+
+    // Event listeners
+    document.getElementById('searchInput').addEventListener('input', debounce(renderEvents, 300));
+    document.getElementById('cityFilter').addEventListener('change', renderEvents);
+    document.getElementById('sportFilter').addEventListener('change', renderEvents);
+    document.getElementById('skillFilter').addEventListener('change', renderEvents);
+    document.getElementById('dateFilter').addEventListener('change', renderEvents);
+    document.getElementById('startDate').addEventListener('change', renderEvents);
+    document.getElementById('endDate').addEventListener('change', renderEvents);
+    document.getElementById('sortFilter').addEventListener('change', renderEvents);
+    document.getElementById('prevPage').addEventListener('click', () => {
+      if (currentPage > 1) {
+        currentPage--;
+        renderEvents();
+      }
+    });
+    document.getElementById('nextPage').addEventListener('click', () => {
+      currentPage++;
+      renderEvents();
+    });
+
+    // Initial render
+    renderEvents();
+  </script>
+</body>
+</html>
